@@ -16,6 +16,7 @@ using namespace std;
 #define GREENBG "\033[32;42m"
 #define REDBG "\033[32;41m"
 #define YELLOWBG "\033[32;43m"
+static int highest_score = 0, score = 0;
 
 // Enum to represent snake direction states
 enum dir
@@ -75,8 +76,8 @@ void drawDisplay(int hX, int hY, int fX, int fY, int tailX[], int tailY[], int n
         }
         output += "\n"; // New line for each row
     }
-    cout << output;                          // Print entire frame at once
-    cout << "Your Score: " << ntail << endl; // Display score
+    cout << output;                                                                            // Print entire frame at once
+    cout << "Your Score: " << ntail << "  \t\t" << "Highest Score: " << highest_score << endl; // Display score
 }
 
 // Updates snake position and checks for collisions
@@ -126,7 +127,11 @@ void snake(int dir, int &x, int &y, int &ntail, int tailX[], int tailY[], int fX
     {
         check = true;
         gotoxy(38, 6);
-        cout << BOLD RED << "GAME OVER\n\n\n\n\n\n\n\n\n\n\n\n"
+        cout << BOLD RED << "GAME OVER"
+             << RESET;
+        gotoxy(23, 8);
+        cout << BOLD GREEN << "Press " << BOLD BLUE "Enter" << RESET BOLD GREEN " to 'Restart' and "
+             << BOLD RED "Escape" RESET << BOLD GREEN " to 'Exit'\n\n\n\n\n\n\n\n\n\n\n\n"
              << RESET;
     }
     else
@@ -139,6 +144,10 @@ void snake(int dir, int &x, int &y, int &ntail, int tailX[], int tailY[], int fX
                 check = true;
                 gotoxy(38, 6);
                 cout << BOLD RED << "GAME OVER\n\n\n\n\n\n\n\n\n\n\n\n"
+                     << RESET;
+                gotoxy(23, 8);
+                cout << BOLD GREEN << "Press " << BOLD BLUE "Enter" << RESET BOLD GREEN " to 'Restart' and "
+                     << BOLD RED "Escape" RESET << BOLD GREEN " to 'Exit'\n\n\n\n\n\n\n\n\n\n\n\n"
                      << RESET;
                 break;
             }
@@ -190,11 +199,9 @@ int main()
     bool check = false;
     bool checkLoop = true;
     int headX = 2, headY = 4,
-        foodX = 10, foodY = 10,
-        ntail = 0;
+        foodX = 10, foodY = 10, ntail = 0;
     int tailX[500], tailY[500];
     int direction = RIGHT;
-    char board[15][30];
 
     // Hide console cursor to prevent flickering
     HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -206,20 +213,37 @@ int main()
     // Main game loop
     while (true)
     {
-        drawDisplay(headX, headY, foodX, foodY, tailX, tailY, ntail);             // Render game
-        input(direction);                                                         // Get player input
-        snake(direction, headX, headY, ntail, tailX, tailY, foodX, foodY, check); // Update snake
-        food(headX, headY, ntail, foodX, foodY);                                  // Check food collision
+        headX = 2, headY = 4,
+        foodX = 10, foodY = 10,
+        ntail = 0;
+        direction = RIGHT;
+        while (!check)
+        {
+            drawDisplay(headX, headY, foodX, foodY, tailX, tailY, ntail);             // Render game
+            input(direction);                                                         // Get player input
+            snake(direction, headX, headY, ntail, tailX, tailY, foodX, foodY, check); // Update snake
+            food(headX, headY, ntail, foodX, foodY);                                  // Check food collision
 
-        // Increase speed as score grows
-        if (ntail >= 7 && ntail <= 15)
-            Sleep(100);
-        else if (ntail >= 15)
-            Sleep(80);
-        else
-            Sleep(132);
-
-        if (check) // Exit if game over
-            break;
+            // Increase speed as score grows
+            if (ntail >= 7 && ntail <= 15)
+                Sleep(100);
+            else if (ntail >= 15)
+                Sleep(80);
+            else
+                Sleep(120);
+            score = ntail;
+        }
+        if (_kbhit())
+        {
+            char ch = _getch();
+            if (ch == 27)
+                break;
+            else if (ch == 13)
+            {
+                highest_score = score;
+                check = false;
+                continue;
+            }
+        }
     }
 }
